@@ -1,0 +1,190 @@
+{
+  "period": "2025",
+  "source": "https://dtm.iom.int/reports/europe-mixed-migration-flows-europe-yearly-overview-2025",
+  "destinations": [
+    {
+      "id": "spain",
+      "label": "Spain"
+    },
+    {
+      "id": "central",
+      "label": "Italy & Malta"
+    },
+    {
+      "id": "eastern",
+      "label": "Greece, Cyprus & Bulgaria"
+    }
+  ],
+  "flows": [
+    {
+      "route": "western-african-atlantic",
+      "destination": "spain",
+      "arrivals": 17788,
+      "color": "#923a2e",
+      "points": [
+        [
+          14,
+          -18.7
+        ],
+        [
+          20,
+          -19.5
+        ],
+        [
+          24,
+          -19.1
+        ],
+        [
+          28.15,
+          -17.2
+        ]
+      ],
+      "place": "Canary Islands"
+    },
+    {
+      "route": "western-mediterranean",
+      "destination": "spain",
+      "arrivals": 18987,
+      "color": "#915616",
+      "points": [
+        [
+          35.8,
+          -0.45
+        ],
+        [
+          36.75,
+          -0.65
+        ],
+        [
+          37.65,
+          -0.7
+        ]
+      ],
+      "place": "Western Mediterranean"
+    },
+    {
+      "route": "central-mediterranean",
+      "destination": "central",
+      "arrivals": 66562,
+      "color": "#155b91",
+      "points": [
+        [
+          32.8,
+          12.5
+        ],
+        [
+          33.75,
+          12.35
+        ],
+        [
+          35.5,
+          12.61
+        ]
+      ],
+      "place": "Central Mediterranean"
+    },
+    {
+      "route": "eastern-mediterranean",
+      "destination": "eastern",
+      "arrivals": 54666,
+      "color": "#5a478d",
+      "points": [
+        [
+          32.1,
+          23.8
+        ],
+        [
+          33.3,
+          24.4
+        ],
+        [
+          35.05,
+          24.72
+        ]
+      ],
+      "place": "Eastern Mediterranean"
+    }
+  ],
+  "observations": [
+    {
+      "route": "central-american",
+      "value": 3091,
+      "place": "Darién, Panama",
+      "unit": "northbound crossings",
+      "anchor": [
+        8.54,
+        -77.82
+      ],
+      "source": "https://www.migracion.gob.pa/wp-content/uploads/IRREGULARES-POR-DARIEN-2025-2.pdf#page=1",
+      "publisher": "Panama National Migration Service",
+      "note": "Panama recorded these irregular crossings at its border with Colombia."
+    },
+    {
+      "route": "panama-colombia",
+      "value": 11732,
+      "place": "Caribbean Colombia",
+      "unit": "people southbound",
+      "period": "Feb–Jul 2025",
+      "anchor": [
+        8.46,
+        -76.79
+      ],
+      "source": "https://www.oacnudh.org/wp-content/uploads/2025/08/Informe-flujo-migratorio-flujo-inverso-Costa-Rica-Panama-Colombia.pdf#page=15",
+      "publisher": "Joint ombuds offices · Caribbean route",
+      "note": "GIFMM Urabá recorded people travelling south on the Caribbean route from 4 February to 10 July."
+    },
+    {
+      "route": "western-balkans",
+      "value": 13987,
+      "place": "Bosnia and Herzegovina",
+      "unit": "registered transits",
+      "anchor": [
+        44.35,
+        17.52
+      ],
+      "source": "https://dtm.iom.int/reports/europe-mixed-migration-flows-europe-yearly-overview-2025",
+      "publisher": "IOM · Annual overview, p. 13",
+      "note": "Registrations cover transit through Bosnia and Herzegovina. A person can be recorded elsewhere on the Western Balkans route."
+    },
+    {
+      "route": "horn-of-africa",
+      "value": 107900,
+      "place": "Yemen",
+      "unit": "reported arrivals",
+      "anchor": [
+        13.8,
+        47.7
+      ],
+      "source": "https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/er_2025_q4.pdf#page=2",
+      "publisher": "IOM · Eastern Route annual report",
+      "note": "IOM reports arrivals from the Horn of Africa. Data collection in Yemen was suspended from May to July."
+    },
+    {
+      "route": "eastern-southern-africa",
+      "value": 10500,
+      "approximate": true,
+      "place": "Southern Ethiopia",
+      "unit": "recorded exits",
+      "anchor": [
+        3.5,
+        39.04
+      ],
+      "source": "https://dtm.iom.int/reports/migration-along-eastern-southern-africa-route-january-december-2025",
+      "publisher": "IOM · Eastern Southern Africa Route",
+      "note": "IOM reports approximate exits from Ethiopia toward South Africa. Some crossings near Moyale fell outside monitoring coverage, and funding constrained fieldwork from May to July."
+    },
+    {
+      "route": "rohingya-maritime",
+      "value": 770,
+      "place": "Indonesia",
+      "unit": "arrivals pre-registered",
+      "anchor": [
+        5.55,
+        95.43
+      ],
+      "source": "https://www.unhcr.org/id/sites/id/files/2026-01/Monthly%20Statistical%20Report%20December%202025.pdf#page=2",
+      "publisher": "UNHCR Indonesia · December statistical report",
+      "note": "UNHCR’s annual pre-registration figure covers Rohingya boat arrivals in Indonesia. The other maritime branch leads to Malaysia."
+    }
+  ]
+}

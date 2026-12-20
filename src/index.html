@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore estimated migration flows between countries and documented journeys.">
+  <meta name="theme-color" content="#142f39">
+  <title>Global Migrant Routes · Defence Atlas</title>
+  <script defer src="../nav.js"></script>
+  <style>
+/* LEAFLET_CSS */
+/* MAP_CSS */
+  </style>
+</head>
+<body>
+  <atlas-navigation data-current="migration"><a href="http://luke-mac-mini.local/defence-atlas/">Defence Atlas</a></atlas-navigation>
+  <header class="mode-bar">
+    <h1>Global Migrant Routes</h1>
+    <nav role="tablist" aria-label="Migration views">
+      <button id="show-flows" type="button" role="tab" aria-selected="true" aria-controls="flow-view">Country flows</button>
+      <button id="show-paths" type="button" role="tab" aria-selected="false" aria-controls="path-view" tabindex="-1">Migration paths</button>
+      <button id="show-data" type="button" role="tab" aria-selected="false" aria-controls="data-view" tabindex="-1">Data</button>
+    </nav>
+    <details class="flow-filter-panel" id="flow-filter-panel">
+      <summary>Filters</summary>
+      <form id="flow-filters" class="flow-filters" autocomplete="off">
+        <label>Origin definition
+          <select id="flow-definition">
+            <option value="2">Previous residence</option>
+            <option value="3">Country of birth</option>
+          </select>
+        </label>
+        <label>Minimum estimated moves
+          <input id="flow-minimum" type="number" min="0" step="any" value="0">
+        </label>
+        <label>Country <input id="flow-country" list="flow-countries" type="search" placeholder="All countries" value="United Kingdom (GBR)"></label>
+        <label>Origin <input id="flow-origin" list="flow-countries" type="search" placeholder="Any country"></label>
+        <label>Destination <input id="flow-destination" list="flow-countries" type="search" placeholder="Any country"></label>
+        <datalist id="flow-countries"></datalist>
+        <div class="flow-actions">
+          <button id="flow-reverse" type="button">Reverse direction</button>
+          <button id="flow-reset" type="button">Reset</button>
+        </div>
+      </form>
+    </details>
+    <button id="fullscreen-toggle" type="button" hidden>Full screen</button>
+  </header>
+  <section id="flow-view" class="flow-view" role="tabpanel" aria-labelledby="show-flows">
+    <div class="flow-content">
+      <div id="country-map" role="region" aria-label="World map of estimated migration flows" aria-describedby="flow-key"></div>
+      <aside class="flow-results">
+        <button id="flow-list-toggle" type="button" aria-expanded="false" aria-controls="flow-list-content">Flow details</button>
+        <div id="flow-list-content">
+          <p id="flow-status" aria-live="polite"></p>
+          <section id="flow-detail" aria-live="polite" hidden>
+            <h2 id="flow-pair"></h2>
+            <strong id="flow-value"></strong>
+            <p id="flow-context"></p>
+          </section>
+          <ol id="flow-ranking" aria-label="Ranked migration flows"></ol>
+          <div id="flow-ranking-pages" class="flow-pagination" aria-label="Ranked flow pages" hidden>
+            <button id="flow-rank-prev" type="button">Previous</button>
+            <button id="flow-rank-next" type="button">Next</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <footer id="flow-key" class="map-footer">
+      <p>2023 estimated moves · Select a country node or a flow · Arc width shows relative volume · Arrow points to destination</p>
+      <a href="https://zenodo.org/records/18508919">Gaskin &amp; Abel · Dataset</a>
+    </footer>
+  </section>
+  <section id="path-view" class="workspace" role="tabpanel" aria-labelledby="show-paths" hidden>
+    <div class="toolbar">
+      <nav id="regions" class="regions" aria-label="Zoom to a region">
+        <button type="button" data-region="world" aria-pressed="true">World view</button>
+      </nav>
+      <div class="view-actions" aria-label="Map controls">
+        <button id="routes-toggle" type="button" aria-expanded="false" aria-controls="route-panel">Routes</button>
+
+      </div>
+    </div>
+    <div class="map-frame">
+      <div id="map" aria-label="Interactive map of migration routes" aria-describedby="map-key" role="region"></div>
+      <div id="count-labels" aria-label="Counts on the map" role="group"><svg aria-hidden="true"></svg></div>
+      <aside id="route-panel" class="route-panel drawer" aria-label="Routes and evidence" hidden>
+        <section id="route-detail" class="route-detail" aria-labelledby="detail-title" aria-live="polite" aria-atomic="true">
+          <div class="detail-header">
+            <h2 id="detail-title" tabindex="-1">Explore the routes</h2>
+            <button id="clear-selection" class="clear" type="button" hidden>Clear</button>
+          </div>
+          <div id="detail-count" hidden><strong id="detail-number"></strong><p id="detail-measure"></p><p id="detail-note"></p><a id="count-source" class="detail-source"></a></div>
+          <p id="detail-summary">Select a route to zoom in, see the areas it passes through and read the reporting behind it.</p>
+          <p id="detail-via" class="detail-via" hidden></p>
+          <p id="detail-period" class="detail-period" hidden></p>
+          <a id="detail-source" class="detail-source" hidden></a>
+        </section>
+        <nav id="route-list" class="route-list" aria-label="Choose a migration route"></nav>
+      </aside>
+      <noscript><p class="noscript">Enable JavaScript to use the interactive map.</p></noscript>
+    </div>
+    <footer class="map-footer" id="map-key">
+      <ul class="legend" aria-label="Map legend">
+        <li><span class="line-key" aria-hidden="true"></span> Land</li>
+        <li><span class="line-key sea" aria-hidden="true"></span> Sea</li>
+        <li><span class="arrow-key" aria-hidden="true">→</span> Direction</li>
+      </ul>
+      <p id="band-key">2025 documented paths · Bands scale with comparable arrivals. Dots locate counts along approximate routes. <a id="arrivals-source">IOM data</a></p>
+      <a href="https://www.naturalearthdata.com/">Natural Earth</a>
+    </footer>
+  </section>
+  <section id="data-view" class="flow-data" role="tabpanel" aria-labelledby="show-data" tabindex="0" hidden>
+    <div class="flow-data-inner">
+      <p id="flow-data-status" role="status"></p>
+      <table class="flow-table" aria-label="Estimated bilateral migration flows">
+        <thead>
+          <tr>
+            <th scope="col"><button type="button" data-flow-sort="origin">Origin <span aria-hidden="true"></span></button></th>
+            <th scope="col"><button type="button" data-flow-sort="destination">Destination <span aria-hidden="true"></span></button></th>
+            <th scope="col"><button type="button" data-flow-sort="moves">Estimated moves <span aria-hidden="true"></span></button></th>
+          </tr>
+        </thead>
+        <tbody id="flow-data-rows"></tbody>
+      </table>
+      <div class="flow-pagination">
+        <button id="flow-page-prev" type="button">Previous page</button>
+        <button id="flow-page-next" type="button">Next page</button>
+      </div>
+      <p class="flow-data-source"><a href="https://zenodo.org/records/18508919">Gaskin &amp; Abel · Dataset</a></p>
+    </div>
+  </section>
+  <script type="application/json" id="basemap">
+/* BASEMAP_JSON */
+  </script>
+  <script type="application/json" id="route-data">
+/* ROUTES_JSON */
+  </script>
+  <script type="application/json" id="arrival-data">
+/* ARRIVALS_JSON */
+  </script>
+  <script type="application/json" id="country-flow-data">
+/* COUNTRY_FLOW_JSON */
+  </script>
+  <script>
+/* LEAFLET_JS */
+  </script>
+  <script>
+/* COUNT_LABELS_JS */
+/* MAP_JS */
+/* COUNTRY_FLOWS_JS */
+  </script>
+</body>
+</html>

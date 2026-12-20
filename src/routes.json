@@ -1,0 +1,126 @@
+{
+  "regions": [
+    {"id":"americas","name":"Americas","color":"#a43936","bounds":[[2,-113],[36,-68]]},
+    {"id":"med","name":"Atlantic & Mediterranean","color":"#a24c15","bounds":[[7,-30],[49,39]]},
+    {"id":"africa","name":"Eastern & Southern Africa","color":"#00665e","bounds":[[-34,18],[21,55]]},
+    {"id":"asia","name":"South & Southeast Asia","color":"#57449a","bounds":[[0,83],[25,106]]}
+  ],
+  "routes": [
+    {
+      "id":"central-american","region":"americas","name":"Central America · northbound",
+      "summary":"From Colombia through the Darién region and Central America to Mexico and the southwestern United States border.",
+      "via":"Colombia → Panama → Costa Rica → Nicaragua → Honduras → Guatemala → Mexico → U.S. border",
+      "period":"January–December 2025",
+      "source":{"title":"IOM DTM · Central American Route","url":"https://dtm.iom.int/global-overview-of-migration-routes-portal/americas"},
+      "segments":[
+        {"mode":"land","points":[[8.3,-77.15],[8.56,-77.82],[8.72,-78.06],[9.02,-78.52],[9.16,-79.05],[9.11,-79.48],[8.89,-79.81],[8.32,-80.7],[8.38,-81.85],[8.73,-83],[9.95,-84.4],[11.55,-85.8],[12.7,-86.5],[13.9,-87],[14.8,-89.4],[15.05,-92.05],[16.55,-93.65],[18.45,-96.3],[20.4,-99.25],[23.2,-100.4],[26.8,-100.5],[28,-100.1]]}
+      ]
+    },
+    {
+      "id":"panama-colombia","region":"americas","name":"Panama to Colombia · southbound",
+      "summary":"In 2025, some people travelling back toward South America took boats along the Caribbean coast of Panama into Colombia.",
+      "via":"Caribbean Panama → Guna Yala coast → Caribbean Colombia",
+      "period":"February–July 2025",
+      "source":{"title":"Colombia DNP · National migration report","url":"https://colaboracion.dnp.gov.co/CDT/Gobierno_DDHH_Paz/Gob_Asuntos_Internacionales/Observatorio_Migracion_Venezuela/Estudios/informe_nacional_de_migraciones_2023_2024_colombia.pdf#page=90"},
+      "segments":[
+        {"mode":"sea","points":[[9.4,-79.9],[9.76,-79.04],[9.55,-78.15],[9,-77.5],[8.64,-77.28],[8.28,-76.94]]}
+      ]
+    },
+    {
+      "id":"western-african-atlantic","region":"med","name":"Western African Atlantic",
+      "summary":"Boats departed from several points along the West African coast toward Spain’s Canary Islands.",
+      "via":"Guinea and Guinea-Bissau, Senegal or Mauritania → Canary Islands, Spain",
+      "period":"January–December 2025",
+      "source":{"title":"IOM DTM · Western African Atlantic Route","url":"https://dtm.iom.int/sites/g/files/tmzbdl1461/files/reports/2025.12%20-%20ENG%20-%20IOM%20-%20Flow%20From%20Western_0.pdf?iframe=true#page=1"},
+      "segments":[
+        {"mode":"sea","points":[[9.5,-13.7],[11,-16.3],[14,-18.7],[20,-19.5],[24,-19.1],[28.15,-17.2]]},
+        {"mode":"sea","points":[[11.45,-16.25],[12.4,-17.45],[14,-18.7]]},
+        {"mode":"sea","points":[[14.7,-17.55],[17,-18.6],[20,-19.5]]},
+        {"mode":"sea","points":[[19,-16.4],[22,-17.65],[25,-17.2],[28,-16.1]]}
+      ]
+    },
+    {
+      "id":"western-mediterranean","region":"med","name":"Western Mediterranean",
+      "summary":"Selected sea crossings from Morocco and Algeria to mainland Spain and the Balearic Islands.",
+      "via":"Northern Morocco or Algeria → mainland Spain or the Balearic Islands",
+      "period":"January–December 2025",
+      "source":{"title":"IOM DTM · Western Mediterranean Route","url":"https://dtm.iom.int/global-overview-of-migration-routes-portal/western-mediterranean"},
+      "segments":[
+        {"mode":"sea","points":[[35.55,-5.35],[35.8,-5.15],[36.68,-4.5]]},
+        {"mode":"sea","points":[[35.8,-0.45],[36.75,-0.65],[37.65,-0.7]]},
+        {"mode":"sea","points":[[36.86,3.02],[37.9,2.85],[39.35,2.67]]}
+      ]
+    },
+    {
+      "id":"central-mediterranean","region":"med","name":"Central Mediterranean",
+      "summary":"Documented voyages from North Africa reached Italy and Malta. Libya was the principal departure country in 2025.",
+      "via":"Libya, Tunisia or Algeria → Italy · Libya → Malta",
+      "period":"January–December 2025",
+      "source":{"title":"IOM and UNHCR · Central Mediterranean annual overview","url":"https://dtm.iom.int/reports/migrant-and-refugee-movements-through-central-mediterranean-sea-joint-iom-unhcr-annual"},
+      "segments":[
+        {"mode":"sea","points":[[32.8,12.5],[33.75,12.35],[35.5,12.61]]},
+        {"mode":"sea","points":[[32.85,13.5],[34.1,14.05],[35.88,14.49]]},
+        {"mode":"sea","points":[[35.05,11.15],[35.4,11.85],[35.5,12.61]]},
+        {"mode":"sea","points":[[36.9,7.8],[37.8,8.1],[38.85,8.6],[39.05,9.1]]}
+      ]
+    },
+    {
+      "id":"eastern-mediterranean","region":"med","name":"Eastern Mediterranean",
+      "summary":"Illustrated branches include sea journeys from eastern Libya to Crete and from Türkiye to the Greek islands, plus movement overland from Türkiye into Bulgaria.",
+      "via":"Eastern Libya → Crete, Greece · Türkiye → Greece or Bulgaria",
+      "period":"January–December 2025",
+      "source":{"title":"IOM DTM · Mixed migration flows to Europe in 2025","url":"https://dtm.iom.int/reports/europe-mixed-migration-flows-europe-yearly-overview-2025"},
+      "segments":[
+        {"mode":"sea","points":[[32.1,23.8],[33.3,24.4],[35.05,24.72]]},
+        {"mode":"sea","points":[[38.78,26.67],[38.94,26.52],[39.1,26.53]]},
+        {"mode":"land","points":[[41.35,27.1],[41.7,26.65],[42.32,26.35]]}
+      ]
+    },
+    {
+      "id":"western-balkans","region":"med","name":"Western Balkans",
+      "summary":"People moved north from Greece through the Western Balkans. The map shows branches through North Macedonia and Serbia, and via Albania, Montenegro and Bosnia and Herzegovina.",
+      "via":"Greece → North Macedonia → Serbia → Hungary · Greece → Albania → Montenegro → Bosnia and Herzegovina → Croatia",
+      "period":"July–September 2025",
+      "source":{"title":"IOM DTM · Western Balkans migration routes","url":"https://dtm.iom.int/reports/western-balkans-migration-routes-dynamics-quarterly-report-july-september-2025"},
+      "segments":[
+        {"mode":"land","points":[[40.55,22.92],[41.67,21.98],[42.45,21.9],[43.45,21.57],[44.89,20.26],[45.6,19.7],[46.45,19.84]]},
+        {"mode":"land","points":[[39.72,20.78],[40.19,20.05],[41.35,19.9],[42.17,19.48],[42.75,19.08],[43.75,18.22],[44.4,17.52],[45.35,16.65]]}
+      ]
+    },
+    {
+      "id":"horn-of-africa","region":"africa","name":"Horn of Africa to Yemen",
+      "summary":"Crossings of the Gulf of Aden from Djibouti and Somalia reached Yemen, a transit country for some journeys toward Gulf countries.",
+      "via":"Ethiopia → Djibouti or Somalia → Yemen",
+      "period":"January–December 2025",
+      "source":{"title":"IOM DTM · Horn of Africa Eastern Route","url":"https://dtm.iom.int/reports/january-december-2025-eastern-route-report"},
+      "segments":[
+        {"mode":"land","points":[[9.05,38.75],[10.6,40.6],[11.45,42.15],[11.72,43.26]]},
+        {"mode":"land","points":[[9.05,38.75],[9.19,41.8],[9.55,44.1],[9.88,46],[10.95,49.23]]},
+        {"mode":"sea","points":[[11.72,43.26],[12,43.56],[12.71,43.58]]},
+        {"mode":"sea","points":[[10.95,49.23],[12.2,48.88],[13.2,48.31],[13.8,47.7]]}
+      ]
+    },
+    {
+      "id":"eastern-southern-africa","region":"africa","name":"Eastern to Southern Africa",
+      "summary":"Overland journeys connect the Horn of Africa with Southern Africa. South Africa was the most common destination reported along the route.",
+      "via":"Ethiopia or Somalia → Kenya → Tanzania → Malawi → Mozambique → Zimbabwe → South Africa",
+      "period":"January–December 2025",
+      "source":{"title":"IOM DTM · Eastern Southern Africa Route","url":"https://dtm.iom.int/reports/migration-along-eastern-southern-africa-route-january-december-2025"},
+      "segments":[
+        {"mode":"land","points":[[8.9,38.8],[5.4,38.65],[3.45,39.03],[0.4,37.9],[-1.5,36.85],[-3.28,36.97],[-6.2,35.55],[-8.8,33.45],[-10.6,34.05],[-13.97,33.77],[-15.45,33.7],[-16.2,33.3],[-17.85,31.1],[-20.13,30.7],[-22.5,30.05],[-25.3,28.95],[-26.15,28]]},
+        {"mode":"land","points":[[2.15,45.2],[1.3,43.35],[-0.2,41.3],[-0.65,39.35],[-1.5,36.85]]}
+      ]
+    },
+    {
+      "id":"rohingya-maritime","region":"asia","name":"Rohingya maritime routes",
+      "summary":"Rohingya refugees travelled by boat across the Bay of Bengal and the Andaman Sea toward Malaysia and Indonesia.",
+      "via":"Coastal Bangladesh or Rakhine State, Myanmar → Malaysia or Indonesia",
+      "period":"January–December 2025",
+      "source":{"title":"UNHCR · Rohingya maritime movements in 2025","url":"https://www.unhcr.org/id/en/news/briefing-notes/unhcr-2025-was-deadliest-year-yet-maritime-movements-rohingya-refugees"},
+      "segments":[
+        {"mode":"sea","points":[[21.4,91.98],[18.6,91.71],[14.2,92.2],[10.55,93.75],[7.3,94.9],[5.55,95.43]]},
+        {"mode":"sea","points":[[19.9,92.8],[17.1,92.95],[13.6,94.3],[9.8,95.85],[6.8,97.5],[5.2,99.9]]}
+      ]
+    }
+  ]
+}
