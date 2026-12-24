@@ -4,6 +4,9 @@
   const countryIndex = new Map();
   const definition = get('flow-definition');
   const countryField = get('flow-country');
+  const direction = get('flow-direction');
+  const limit = get('flow-limit');
+  const panel = get('flow-filter-panel');
   const originField = get('flow-origin');
   const destinationField = get('flow-destination');
   const minimumField = get('flow-minimum');
@@ -134,6 +137,8 @@
 
   function matchingFlows({country, origin, destination, column, invalid, same}) {
     return invalid || same ? [] : pairs.filter(row =>
+      (country === undefined || direction.value !== 'in' || row[1] === country) &&
+      (country === undefined || direction.value !== 'out' || row[0] === country) &&
       (country === undefined || row[0] === country || row[1] === country) &&
       (origin === undefined || row[0] === origin) && (destination === undefined || row[1] === destination) &&
       meetsMinimum(row, column));
@@ -148,11 +153,24 @@
       same ? 'Choose two different countries or territories.' :
       !rows.length ? 'No flows match these filters.' :
       'Showing ' + number.format(start + 1) + '–' + number.format(start + rows.length) + ' of ' + number.format(dataRows.length) + ' flows';
-    get('flow-data-status').textContent = year + ' · ' + definition.selectedOptions[0].textContent + threshold + ' · ' + summary;
+    const {country,origin,destination} = readFilters();
+    const scope = country !== undefined ? name(country) + ' · ' + direction.selectedOptions[0].textContent :
+      (origin !== undefined || destination !== undefined) ? (origin === undefined ? 'Anywhere' : name(origin)) + ' → ' + (destination === undefined ? 'Anywhere' : name(destination)) : 'All countries';
+    get('flow-data-status').textContent = scope + ' · ' + year + ' · ' + definition.selectedOptions[0].textContent + threshold + ' · ' + summary;
 
     get('flow-data-rows').replaceChildren(...rows.map(row => {
       const tr = document.createElement('tr');
       for (const text of [name(row[0]), name(row[1]), count(row[column])]) tr.insertCell().textContent = text;
+      const button = document.createElement('button');
+      button.textContent = 'View';
+      button.setAttribute('aria-label', 'View ' + name(row[0]) + ' to ' + name(row[1]) + ' on map');
+      button.addEventListener('click', () => {
+        activateTab(get('show-flows'));
+        map.invalidateSize({pan: false});
+        choose(row);
+        listToggle.focus({preventScroll:true});
+      });
+      tr.insertCell().append(button);
       return tr;
     }));
     previousPage.parentElement.hidden = dataRows.length <= PAGE_SIZE;
@@ -188,9 +206,18 @@
     const pairInCountry = country === undefined || country === origin || country === destination;
     const match = exact && !same && pairInCountry ? lookup.get(key(origin, destination)) : null;
     const visible = candidates.filter(row => point(row[0]) && point(row[1]));
-    const active = selected || match;
+    const active = selected || (match && meetsMinimum(match, column) ? match : null);
+    const mapped = visible.slice(0, Number(limit.value) || visible.length);
+    if (active && visible.includes(active) && !mapped.includes(active)) {
+      mapped[mapped.length - 1] = active;
+    }
+    direction.disabled = country === undefined;
+    get('direction-key').hidden = country === undefined;
+    for (const field of [countryField, originField, destinationField]) {
+      field.setAttribute('aria-invalid', String(Boolean(field.value.trim()) && readCountry(field) === undefined));
+    }
     if (rankPage * PAGE_SIZE >= candidates.length) rankPage = 0;
-    listToggle.textContent = country === undefined ? 'Flow details' : 'Flows · ' + name(country);
+
     status.textContent = invalid ? 'Choose a country from the suggestions.' :
       same ? 'Choose two different countries or territories.' :
       exact && !pairInCountry ? 'This pair does not include the selected country.' :
@@ -200,6 +227,12 @@
       candidates.length === 0 ? 'No positive estimates for this selection.' :
       exact ? 'Selected direction' :
       number.format(visible.length) + ' flows on the map';
+    const summary = mapped.length
+      ? count(mapped.length) + ' of ' + count(candidates.length) + ' flows mapped'
+      : status.textContent;
+    get('summary').textContent = summary + ' · ' + definitionName + (minimum ? ' · Min ' + thresholdNumber.format(minimum) : '');
+    status.textContent = candidates.length ? 'All matching flows · ' + count(candidates.reduce((sum, row) => sum + row[column], 0)) + ' estimated moves' : status.textContent;
+    listToggle.textContent = exact ? 'Route details' : 'Ranked flows (' + count(candidates.length) + ')';
     get('flow-reverse').disabled = !exact || same;
     get('flow-detail').hidden = !active;
     if (active) {
@@ -212,7 +245,7 @@
     rankedRows = candidates;
     rankedActive = active;
     renderRanking();
-    updateMap(visible, country, active, column);
+    updateMap(mapped, country, active, column);
     return active;
   }
 
@@ -312,7 +345,7 @@
         const shift = copy * worldWidth;
         const shiftX = shift - topLeft.x;
         const active = row === activeRoute;
-        const color = active ? '#983d25' : '#166872';
+        const color = active ? '#4f2582' : route.color;
         context.strokeStyle = color;
         context.fillStyle = color;
         context.lineWidth = active ? weight + 1 : weight;
@@ -390,7 +423,7 @@
     activeRoute = active;
     const maximum = visible.length ? Math.max(1, ...visible.map(row => row[column])) : 1;
     routes = visible.toReversed().map(row => ({
-      row, weight: 1 + 5 * Math.sqrt(row[column] / maximum),
+      row, color: row[0] === country ? '#af4820' : '#086c77', weight: 1 + 5 * Math.sqrt(row[column] / maximum),
       geometry: routeGeometry(row, visible.length > 2000),
     }));
     if (active) {
@@ -441,6 +474,7 @@
 
   function choose(row) {
     selected = row;
+    listToggle.closest('aside').scrollTop = 0;
     listToggle.setAttribute('aria-expanded', 'true');
     refresh();
     focusPair(row);
@@ -472,7 +506,7 @@
     }
     if (keepView) return;
     const endpoint = [readCountry(originField), readCountry(destinationField)].find(i => i !== undefined);
-    if (originField.value || destinationField.value) {
+    if (originField.value || destinationField.value || readFilters().invalid) {
       listToggle.setAttribute('aria-expanded', 'true');
     }
     if (active) {
@@ -484,14 +518,60 @@
   }
 
   for (const field of [countryField, originField, destinationField]) {
+    function commit() {
+      if (field.value.trim()) {
+        if (field === countryField) {
+          originField.value = destinationField.value = '';
+        } else {
+          countryField.value = '';
+          direction.value = 'both';
+        }
+      }
+      if (!countryField.value.trim()) direction.value = 'both';
+      applyFilters();
+    }
     field.addEventListener('input', () => {
-      if (!field.value || readCountry(field) !== undefined) applyFilters();
+      if (!field.value || readCountry(field) !== undefined) commit();
     });
-    field.addEventListener('change', applyFilters);
+    field.addEventListener('change', commit);
+    field.addEventListener('focus', () => field.select());
   }
+  countryField.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      countryField.blur();
+      applyFilters();
+    }
+  });
   get('flow-filters').addEventListener('submit', event => {
     event.preventDefault();
     applyFilters();
+    if (!readFilters().invalid && !readFilters().same) panel.open = false;
+  });
+  direction.addEventListener('change', applyFilters);
+  limit.addEventListener('change', applyFilters);
+  get('overview').addEventListener('click', () => {
+    selected = null;
+    listToggle.setAttribute('aria-expanded', 'false');
+    refresh();
+    fit(world);
+  });
+  get('all-data').addEventListener('click', () => {
+    countryField.value = originField.value = destinationField.value = '';
+    direction.value = 'both';
+    applyFilters();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    if (panel.open) {
+      panel.open = false;
+      panel.querySelector('summary').focus();
+    } else if (!get('flow-view').hidden) {
+      get('overview').click();
+    }
+  });
+  document.addEventListener('click', event => {
+    if (!panel.contains(event.target)) panel.open = false;
   });
   definition.addEventListener('change', applyFilters);
   minimumField.addEventListener('change', () => applyFilters({keepView: true}));
@@ -501,6 +581,7 @@
   });
   get('flow-reset').addEventListener('click', () => {
     get('flow-filters').reset();
+    panel.open = false;
     listToggle.setAttribute('aria-expanded', 'false');
     applyFilters();
   });
@@ -559,6 +640,8 @@
       dataRows = matchingFlows(readFilters());
       sortData();
     } else if (tab.id === 'show-flows') {
+      map.invalidateSize({pan:false});
+      if (fitted) fit(fitted);
       scheduleRouteDraw();
     }
   }
@@ -575,6 +658,10 @@
       next.focus();
     });
   }
+  if (matchMedia('(max-width:720px) and (min-height:690px)').matches) {
+    listToggle.setAttribute('aria-expanded','true');
+  }
   fit(world);
   refresh();
+  fit(world);
 })();

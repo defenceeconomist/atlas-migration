@@ -40,6 +40,7 @@ def main():
     substitutions = {
         "LEAFLET_CSS": (base / "assets" / "leaflet.css").read_text(),
         "LEAFLET_JS": (base / "assets" / "leaflet.js").read_text().split("\n//# sourceMappingURL=")[0],
+        "ATLAS_NAV": (source / "nav.js").read_text(),
         "MAP_CSS": (source / "map.css").read_text(),
         "COUNT_LABELS_JS": (source / "count-labels.js").read_text(),
         "COUNTRY_FLOWS_JS": (source / "country-flows.js").read_text(),

@@ -5,8 +5,119 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore estimated migration flows between countries and documented journeys.">
   <meta name="theme-color" content="#142f39">
-  <title>Global Migrant Routes · Defence Atlas</title>
-  <script defer src="../nav.js"></script>
+  <title>Migration flows · Defence Atlas</title>
+  <script>document.addEventListener("DOMContentLoaded", () => {
+class AtlasNavigation extends HTMLElement {
+  connectedCallback() {
+    if (this.shadowRoot) return;
+    const atlasRoot = new URL('/atlas/', document.baseURI);
+    const modules = [
+      ['spending', 'Defence spending'],
+      ['arms-trade', 'Arms trade'],
+      ['conflict', 'Conflict'],
+      ['migration', 'Migration flows'],
+      ['terrorism', 'Terrorist events'],
+      ['deployment', 'Deployment'],
+    ];
+    const style = document.createElement('style');
+    style.textContent = `
+      :host { display: block; flex: none; position: relative; z-index: 1100; }
+      nav {
+        box-sizing: border-box; height: var(--atlas-navigation-height, 3rem);
+        display: flex; align-items: center; gap: .35rem;
+        padding: 0 .5rem; background: #142b35; color: #f0f7f6;
+        border-bottom: 1px solid #42616a; font: 650 .875rem/1.35 system-ui, sans-serif;
+      }
+      a, summary, button {
+        display: inline-flex; align-items: center; gap: .3rem; min-height: 2.25rem; padding: 0 .5rem;
+        border-radius: .25rem; color: inherit; text-decoration: none; white-space: nowrap;
+      }
+      .brand { font-weight: 800; }
+      .links { display: flex; align-items: center; gap: .2rem; }
+      details { position: relative; display: none; }
+      summary, button { cursor: pointer; }
+      summary::-webkit-details-marker { display: none; }
+      summary::after { content: ''; width: .35rem; height: .35rem; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); margin: -.2rem .1rem 0; }
+      .menu {
+        position: absolute; top: calc(100% + .35rem); left: 0; display: grid; width: max-content;
+        max-width: min(15rem, calc(100vw - 8rem)); padding: .3rem; background: #142b35;
+        border: 1px solid #42616a; border-radius: .35rem; box-shadow: 0 .35rem 1rem #071d2966;
+      }
+      .menu a { white-space: normal; }
+      button { margin-inline-start: auto; border: 1px solid #719098; background: transparent; font: inherit; }
+      button[hidden] { display: none; }
+      a:hover, summary:hover, button:hover { background: #244854; }
+      a:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px solid #a9e3de; outline-offset: 1px; }
+      [aria-current="page"], [aria-current="page"]:hover { background: #d9eeeb; color: #142b35; }
+      @media (max-width: 74rem) { .links { display: none; } details { display: block; } }
+      @media (max-width: 24rem) { nav { gap: .15rem; font-size: .75rem; } a, summary, button { padding-inline: .25rem; } }
+    `;
+    const link = (name, href) => {
+      const anchor = document.createElement('a');
+      anchor.textContent = name;
+      anchor.href = href;
+      return anchor;
+    };
+    const nav = document.createElement('nav');
+    nav.setAttribute('aria-label', 'Defence Atlas modules');
+    const brand = link('← Defence Atlas', this.querySelector('a')?.getAttribute('href') === '../atlas/' ? '../atlas/' : atlasRoot);
+    brand.className = 'brand';
+
+    const links = document.createElement('div');
+    links.className = 'links';
+    const menu = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = 'Maps';
+    const menuLinks = document.createElement('div');
+    menuLinks.className = 'menu';
+    for (const [slug, name] of modules) {
+      const anchor = link(name, new URL(`../atlas-${slug}/`, atlasRoot));
+      if (slug === this.dataset.current) anchor.setAttribute('aria-current', 'page');
+      links.append(anchor);
+      menuLinks.append(anchor.cloneNode(true));
+    }
+    const observatory = link('Observatory', '/observatory/');
+    links.append(observatory);
+    menuLinks.append(observatory.cloneNode(true));
+    menu.append(summary, menuLinks);
+    document.addEventListener('click', e => {
+      if (!e.composedPath().includes(menu)) menu.open = false;
+    });
+    menu.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false;
+        summary.focus();
+        event.stopPropagation();
+      }
+    });
+
+    const fullscreen = document.createElement('button');
+    fullscreen.type = 'button';
+    fullscreen.hidden = !document.fullscreenEnabled;
+    const updateFullscreen = () => {
+      const active = Boolean(document.fullscreenElement);
+      fullscreen.textContent = active ? 'Exit full screen' : 'Full screen';
+      fullscreen.removeAttribute('aria-label');
+    };
+    updateFullscreen();
+    fullscreen.addEventListener('click', async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch {
+        fullscreen.textContent = 'Unavailable';
+        fullscreen.setAttribute('aria-label', 'Browser full screen unavailable');
+      }
+    });
+    document.addEventListener('fullscreenchange', updateFullscreen);
+    nav.append(brand, links, menu, fullscreen);
+    this.attachShadow({ mode: 'open' }).append(style, nav);
+  }
+}
+
+customElements.define('atlas-navigation', AtlasNavigation);
+
+});</script>
   <style>
 /* required styles */
 
@@ -900,12 +1011,58 @@ atlas-navigation:defined ~ .mode-bar #fullscreen-toggle { display: none; }
 }
 .flow-pagination button:disabled { opacity: .5; cursor: default; }
 
+/* Keep the active selection visible while retaining map space. */
+.flow-view {grid-template-rows:auto minmax(0,1fr) auto}
+.quick {display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;background:white;padding:.55rem .85rem;border-bottom:1px solid var(--edge)}
+.quick label {display:flex;align-items:center;gap:.45rem;font-size:.8rem;font-weight:650}
+.quick input,.quick select,.quick button,#all-data {color:var(--ink);background:white;border:1px solid #9ab5bc;min-height:36px;min-width:0;border-radius:5px;padding:.35rem .45rem;font:500 .86rem system-ui}
+.quick input {width:13.5rem}
+.quick button:hover,#all-data:hover {background:#ecf3f3}
+input[aria-invalid=true] {border:2px solid #af4820}
+#summary {font-size:.8rem;color:var(--muted)}
+.hint {font-size:.77rem;color:var(--muted);margin:0;grid-column:1/-1}
+.flow-actions #apply {background:#18545a;color:white}
+.flow-filter-panel {color:white}
+.flow-filters {color:var(--ink)}
+#flow-list-toggle::after {content:' ▾' / ''}
+#flow-list-toggle[aria-expanded=true]::after {content:' ▴' / ''}
+#direction-key i {display:inline-block;height:.23rem;width:1rem;vertical-align:middle}
+.arrive {background:#086c77}
+.depart {background:#af4820;margin-left:.42rem}
+#all-data {margin-top:.6rem}
+.flow-table tbody button {color:#0d6069;text-decoration:underline;text-underline-offset:3px;padding:0;justify-content:center}
+.flow-table th:last-child {text-align:center}
+.flow-table td:nth-child(3) {text-align:end;font-variant-numeric:tabular-nums}
+@media(max-width:720px) {
+  .quick {display:grid;grid-template-columns:1fr 1fr auto;gap:.35rem .55rem;padding:.35rem .6rem}
+  .quick label {min-width:0;font-size:.72rem;gap:.25rem;flex-wrap:wrap}
+  .quick label:first-child {grid-column:1/3;flex-wrap:nowrap}
+  .quick button {grid-column:3;grid-row:1;font-size:.78rem}
+  .quick input,.quick select {width:100%;font-size:.82rem}
+  #summary {width:6.3rem;font-size:.69rem}
+  .mode-bar h1 {width:100%;font-size:.86rem}
+  .mode-bar {gap:3px 6px}
+  .mode-bar nav {gap:0}
+  .mode-bar nav button,.flow-filter-panel summary {font-size:.73rem;padding:.3rem .4rem}
+  .flow-table {font-size:.74rem;overflow-wrap:anywhere;table-layout:fixed}
+  .flow-table th:last-child {width:3.1rem}
+  .flow-table th button,.flow-table td {padding:4px}
+  .flow-actions {flex-wrap:wrap}
+  .flow-actions button,#flow-ranking button {min-height:40px}
+}
+
+@media(max-width:720px) {
+  .flow-results {width:calc(100% - 16px);max-height:40%}
+  .flow-results:has(#flow-detail:not([hidden])) {max-height:50%}
+  #flow-list-content {padding:4px 8px}
+}
+
   </style>
 </head>
 <body>
-  <atlas-navigation data-current="migration"><a href="http://luke-mac-mini.local/defence-atlas/">Defence Atlas</a></atlas-navigation>
+  <atlas-navigation data-current="migration"><a href="../atlas/">← Defence Atlas</a></atlas-navigation>
   <header class="mode-bar">
-    <h1>Global Migrant Routes</h1>
+    <h1>Migration flows</h1>
     <nav role="tablist" aria-label="Migration views">
       <button id="show-flows" type="button" role="tab" aria-selected="true" aria-controls="flow-view">Country flows</button>
       <button id="show-paths" type="button" role="tab" aria-selected="false" aria-controls="path-view" tabindex="-1">Migration paths</button>
@@ -923,19 +1080,31 @@ atlas-navigation:defined ~ .mode-bar #fullscreen-toggle { display: none; }
         <label>Minimum estimated moves
           <input id="flow-minimum" type="number" min="0" step="any" value="0">
         </label>
-        <label>Country <input id="flow-country" list="flow-countries" type="search" placeholder="All countries" value="United Kingdom (GBR)"></label>
+        <p class="hint">Set an origin or destination to replace the country focus. Leave both blank to explore all countries.</p>
         <label>Origin <input id="flow-origin" list="flow-countries" type="search" placeholder="Any country"></label>
         <label>Destination <input id="flow-destination" list="flow-countries" type="search" placeholder="Any country"></label>
         <datalist id="flow-countries"></datalist>
         <div class="flow-actions">
+          <button id="apply" type="submit">Done</button>
           <button id="flow-reverse" type="button">Reverse direction</button>
-          <button id="flow-reset" type="button">Reset</button>
+          <button id="flow-reset" type="button">Reset to UK</button>
         </div>
       </form>
     </details>
     <button id="fullscreen-toggle" type="button" hidden>Full screen</button>
   </header>
   <section id="flow-view" class="flow-view" role="tabpanel" aria-labelledby="show-flows">
+    <div class="quick">
+      <label>Country <input form="flow-filters" id="flow-country" list="flow-countries" type="search" placeholder="All countries" value="United Kingdom (GBR)" autocomplete="off"></label>
+      <label>Direction <select form="flow-filters" id="flow-direction">
+        <option value="both">Both ways</option><option value="in">Arrivals</option><option value="out">Departures</option>
+      </select></label>
+      <label>Show <select form="flow-filters" id="flow-limit">
+        <option value="25">Top 25</option><option value="100">Top 100</option><option value="0">All flows</option>
+      </select></label>
+      <button type="button" id="overview">World view</button>
+      <span role="status" id="summary"></span>
+    </div>
     <div class="flow-content">
       <div id="country-map" role="region" aria-label="World map of estimated migration flows" aria-describedby="flow-key"></div>
       <aside class="flow-results">
@@ -956,7 +1125,7 @@ atlas-navigation:defined ~ .mode-bar #fullscreen-toggle { display: none; }
       </aside>
     </div>
     <footer id="flow-key" class="map-footer">
-      <p>2023 estimated moves · Select a country node or a flow · Arc width shows relative volume · Arrow points to destination</p>
+      <p><b>2023 estimated moves</b> · <span id="direction-key"><i class="arrive"></i> Arrivals <i class="depart"></i> Departures · </span>Wider arcs show more moves. Select a dot for a country or a line for a route.</p>
       <a href="https://zenodo.org/records/18508919">Gaskin &amp; Abel · Dataset</a>
     </footer>
   </section>
@@ -1001,6 +1170,7 @@ atlas-navigation:defined ~ .mode-bar #fullscreen-toggle { display: none; }
   </section>
   <section id="data-view" class="flow-data" role="tabpanel" aria-labelledby="show-data" tabindex="0" hidden>
     <div class="flow-data-inner">
+      <button type="button" id="all-data">Clear country filters</button>
       <p id="flow-data-status" role="status"></p>
       <table class="flow-table" aria-label="Estimated bilateral migration flows">
         <thead>
@@ -1008,6 +1178,7 @@ atlas-navigation:defined ~ .mode-bar #fullscreen-toggle { display: none; }
             <th scope="col"><button type="button" data-flow-sort="origin">Origin <span aria-hidden="true"></span></button></th>
             <th scope="col"><button type="button" data-flow-sort="destination">Destination <span aria-hidden="true"></span></button></th>
             <th scope="col"><button type="button" data-flow-sort="moves">Estimated moves <span aria-hidden="true"></span></button></th>
+            <th scope="col">Map</th>
           </tr>
         </thead>
         <tbody id="flow-data-rows"></tbody>
@@ -1575,6 +1746,9 @@ function createCountLabels(map, container, getItems, activate) {
   const countryIndex = new Map();
   const definition = get('flow-definition');
   const countryField = get('flow-country');
+  const direction = get('flow-direction');
+  const limit = get('flow-limit');
+  const panel = get('flow-filter-panel');
   const originField = get('flow-origin');
   const destinationField = get('flow-destination');
   const minimumField = get('flow-minimum');
@@ -1705,6 +1879,8 @@ function createCountLabels(map, container, getItems, activate) {
 
   function matchingFlows({country, origin, destination, column, invalid, same}) {
     return invalid || same ? [] : pairs.filter(row =>
+      (country === undefined || direction.value !== 'in' || row[1] === country) &&
+      (country === undefined || direction.value !== 'out' || row[0] === country) &&
       (country === undefined || row[0] === country || row[1] === country) &&
       (origin === undefined || row[0] === origin) && (destination === undefined || row[1] === destination) &&
       meetsMinimum(row, column));
@@ -1719,11 +1895,24 @@ function createCountLabels(map, container, getItems, activate) {
       same ? 'Choose two different countries or territories.' :
       !rows.length ? 'No flows match these filters.' :
       'Showing ' + number.format(start + 1) + '–' + number.format(start + rows.length) + ' of ' + number.format(dataRows.length) + ' flows';
-    get('flow-data-status').textContent = year + ' · ' + definition.selectedOptions[0].textContent + threshold + ' · ' + summary;
+    const {country,origin,destination} = readFilters();
+    const scope = country !== undefined ? name(country) + ' · ' + direction.selectedOptions[0].textContent :
+      (origin !== undefined || destination !== undefined) ? (origin === undefined ? 'Anywhere' : name(origin)) + ' → ' + (destination === undefined ? 'Anywhere' : name(destination)) : 'All countries';
+    get('flow-data-status').textContent = scope + ' · ' + year + ' · ' + definition.selectedOptions[0].textContent + threshold + ' · ' + summary;
 
     get('flow-data-rows').replaceChildren(...rows.map(row => {
       const tr = document.createElement('tr');
       for (const text of [name(row[0]), name(row[1]), count(row[column])]) tr.insertCell().textContent = text;
+      const button = document.createElement('button');
+      button.textContent = 'View';
+      button.setAttribute('aria-label', 'View ' + name(row[0]) + ' to ' + name(row[1]) + ' on map');
+      button.addEventListener('click', () => {
+        activateTab(get('show-flows'));
+        map.invalidateSize({pan: false});
+        choose(row);
+        listToggle.focus({preventScroll:true});
+      });
+      tr.insertCell().append(button);
       return tr;
     }));
     previousPage.parentElement.hidden = dataRows.length <= PAGE_SIZE;
@@ -1759,9 +1948,18 @@ function createCountLabels(map, container, getItems, activate) {
     const pairInCountry = country === undefined || country === origin || country === destination;
     const match = exact && !same && pairInCountry ? lookup.get(key(origin, destination)) : null;
     const visible = candidates.filter(row => point(row[0]) && point(row[1]));
-    const active = selected || match;
+    const active = selected || (match && meetsMinimum(match, column) ? match : null);
+    const mapped = visible.slice(0, Number(limit.value) || visible.length);
+    if (active && visible.includes(active) && !mapped.includes(active)) {
+      mapped[mapped.length - 1] = active;
+    }
+    direction.disabled = country === undefined;
+    get('direction-key').hidden = country === undefined;
+    for (const field of [countryField, originField, destinationField]) {
+      field.setAttribute('aria-invalid', String(Boolean(field.value.trim()) && readCountry(field) === undefined));
+    }
     if (rankPage * PAGE_SIZE >= candidates.length) rankPage = 0;
-    listToggle.textContent = country === undefined ? 'Flow details' : 'Flows · ' + name(country);
+
     status.textContent = invalid ? 'Choose a country from the suggestions.' :
       same ? 'Choose two different countries or territories.' :
       exact && !pairInCountry ? 'This pair does not include the selected country.' :
@@ -1771,6 +1969,12 @@ function createCountLabels(map, container, getItems, activate) {
       candidates.length === 0 ? 'No positive estimates for this selection.' :
       exact ? 'Selected direction' :
       number.format(visible.length) + ' flows on the map';
+    const summary = mapped.length
+      ? count(mapped.length) + ' of ' + count(candidates.length) + ' flows mapped'
+      : status.textContent;
+    get('summary').textContent = summary + ' · ' + definitionName + (minimum ? ' · Min ' + thresholdNumber.format(minimum) : '');
+    status.textContent = candidates.length ? 'All matching flows · ' + count(candidates.reduce((sum, row) => sum + row[column], 0)) + ' estimated moves' : status.textContent;
+    listToggle.textContent = exact ? 'Route details' : 'Ranked flows (' + count(candidates.length) + ')';
     get('flow-reverse').disabled = !exact || same;
     get('flow-detail').hidden = !active;
     if (active) {
@@ -1783,7 +1987,7 @@ function createCountLabels(map, container, getItems, activate) {
     rankedRows = candidates;
     rankedActive = active;
     renderRanking();
-    updateMap(visible, country, active, column);
+    updateMap(mapped, country, active, column);
     return active;
   }
 
@@ -1883,7 +2087,7 @@ function createCountLabels(map, container, getItems, activate) {
         const shift = copy * worldWidth;
         const shiftX = shift - topLeft.x;
         const active = row === activeRoute;
-        const color = active ? '#983d25' : '#166872';
+        const color = active ? '#4f2582' : route.color;
         context.strokeStyle = color;
         context.fillStyle = color;
         context.lineWidth = active ? weight + 1 : weight;
@@ -1961,7 +2165,7 @@ function createCountLabels(map, container, getItems, activate) {
     activeRoute = active;
     const maximum = visible.length ? Math.max(1, ...visible.map(row => row[column])) : 1;
     routes = visible.toReversed().map(row => ({
-      row, weight: 1 + 5 * Math.sqrt(row[column] / maximum),
+      row, color: row[0] === country ? '#af4820' : '#086c77', weight: 1 + 5 * Math.sqrt(row[column] / maximum),
       geometry: routeGeometry(row, visible.length > 2000),
     }));
     if (active) {
@@ -2012,6 +2216,7 @@ function createCountLabels(map, container, getItems, activate) {
 
   function choose(row) {
     selected = row;
+    listToggle.closest('aside').scrollTop = 0;
     listToggle.setAttribute('aria-expanded', 'true');
     refresh();
     focusPair(row);
@@ -2043,7 +2248,7 @@ function createCountLabels(map, container, getItems, activate) {
     }
     if (keepView) return;
     const endpoint = [readCountry(originField), readCountry(destinationField)].find(i => i !== undefined);
-    if (originField.value || destinationField.value) {
+    if (originField.value || destinationField.value || readFilters().invalid) {
       listToggle.setAttribute('aria-expanded', 'true');
     }
     if (active) {
@@ -2055,14 +2260,60 @@ function createCountLabels(map, container, getItems, activate) {
   }
 
   for (const field of [countryField, originField, destinationField]) {
+    function commit() {
+      if (field.value.trim()) {
+        if (field === countryField) {
+          originField.value = destinationField.value = '';
+        } else {
+          countryField.value = '';
+          direction.value = 'both';
+        }
+      }
+      if (!countryField.value.trim()) direction.value = 'both';
+      applyFilters();
+    }
     field.addEventListener('input', () => {
-      if (!field.value || readCountry(field) !== undefined) applyFilters();
+      if (!field.value || readCountry(field) !== undefined) commit();
     });
-    field.addEventListener('change', applyFilters);
+    field.addEventListener('change', commit);
+    field.addEventListener('focus', () => field.select());
   }
+  countryField.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      countryField.blur();
+      applyFilters();
+    }
+  });
   get('flow-filters').addEventListener('submit', event => {
     event.preventDefault();
     applyFilters();
+    if (!readFilters().invalid && !readFilters().same) panel.open = false;
+  });
+  direction.addEventListener('change', applyFilters);
+  limit.addEventListener('change', applyFilters);
+  get('overview').addEventListener('click', () => {
+    selected = null;
+    listToggle.setAttribute('aria-expanded', 'false');
+    refresh();
+    fit(world);
+  });
+  get('all-data').addEventListener('click', () => {
+    countryField.value = originField.value = destinationField.value = '';
+    direction.value = 'both';
+    applyFilters();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    if (panel.open) {
+      panel.open = false;
+      panel.querySelector('summary').focus();
+    } else if (!get('flow-view').hidden) {
+      get('overview').click();
+    }
+  });
+  document.addEventListener('click', event => {
+    if (!panel.contains(event.target)) panel.open = false;
   });
   definition.addEventListener('change', applyFilters);
   minimumField.addEventListener('change', () => applyFilters({keepView: true}));
@@ -2072,6 +2323,7 @@ function createCountLabels(map, container, getItems, activate) {
   });
   get('flow-reset').addEventListener('click', () => {
     get('flow-filters').reset();
+    panel.open = false;
     listToggle.setAttribute('aria-expanded', 'false');
     applyFilters();
   });
@@ -2130,6 +2382,8 @@ function createCountLabels(map, container, getItems, activate) {
       dataRows = matchingFlows(readFilters());
       sortData();
     } else if (tab.id === 'show-flows') {
+      map.invalidateSize({pan:false});
+      if (fitted) fit(fitted);
       scheduleRouteDraw();
     }
   }
@@ -2146,8 +2400,12 @@ function createCountLabels(map, container, getItems, activate) {
       next.focus();
     });
   }
+  if (matchMedia('(max-width:720px) and (min-height:690px)').matches) {
+    listToggle.setAttribute('aria-expanded','true');
+  }
   fit(world);
   refresh();
+  fit(world);
 })();
 
   </script>

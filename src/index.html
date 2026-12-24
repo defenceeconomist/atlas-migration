@@ -5,17 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore estimated migration flows between countries and documented journeys.">
   <meta name="theme-color" content="#142f39">
-  <title>Global Migrant Routes · Defence Atlas</title>
-  <script defer src="../nav.js"></script>
+  <title>Migration flows · Defence Atlas</title>
+  <script>document.addEventListener("DOMContentLoaded", () => {
+/* ATLAS_NAV */
+});</script>
   <style>
 /* LEAFLET_CSS */
 /* MAP_CSS */
   </style>
 </head>
 <body>
-  <atlas-navigation data-current="migration"><a href="http://luke-mac-mini.local/defence-atlas/">Defence Atlas</a></atlas-navigation>
+  <atlas-navigation data-current="migration"><a href="../atlas/">← Defence Atlas</a></atlas-navigation>
   <header class="mode-bar">
-    <h1>Global Migrant Routes</h1>
+    <h1>Migration flows</h1>
     <nav role="tablist" aria-label="Migration views">
       <button id="show-flows" type="button" role="tab" aria-selected="true" aria-controls="flow-view">Country flows</button>
       <button id="show-paths" type="button" role="tab" aria-selected="false" aria-controls="path-view" tabindex="-1">Migration paths</button>
@@ -33,19 +35,31 @@
         <label>Minimum estimated moves
           <input id="flow-minimum" type="number" min="0" step="any" value="0">
         </label>
-        <label>Country <input id="flow-country" list="flow-countries" type="search" placeholder="All countries" value="United Kingdom (GBR)"></label>
+        <p class="hint">Set an origin or destination to replace the country focus. Leave both blank to explore all countries.</p>
         <label>Origin <input id="flow-origin" list="flow-countries" type="search" placeholder="Any country"></label>
         <label>Destination <input id="flow-destination" list="flow-countries" type="search" placeholder="Any country"></label>
         <datalist id="flow-countries"></datalist>
         <div class="flow-actions">
+          <button id="apply" type="submit">Done</button>
           <button id="flow-reverse" type="button">Reverse direction</button>
-          <button id="flow-reset" type="button">Reset</button>
+          <button id="flow-reset" type="button">Reset to UK</button>
         </div>
       </form>
     </details>
     <button id="fullscreen-toggle" type="button" hidden>Full screen</button>
   </header>
   <section id="flow-view" class="flow-view" role="tabpanel" aria-labelledby="show-flows">
+    <div class="quick">
+      <label>Country <input form="flow-filters" id="flow-country" list="flow-countries" type="search" placeholder="All countries" value="United Kingdom (GBR)" autocomplete="off"></label>
+      <label>Direction <select form="flow-filters" id="flow-direction">
+        <option value="both">Both ways</option><option value="in">Arrivals</option><option value="out">Departures</option>
+      </select></label>
+      <label>Show <select form="flow-filters" id="flow-limit">
+        <option value="25">Top 25</option><option value="100">Top 100</option><option value="0">All flows</option>
+      </select></label>
+      <button type="button" id="overview">World view</button>
+      <span role="status" id="summary"></span>
+    </div>
     <div class="flow-content">
       <div id="country-map" role="region" aria-label="World map of estimated migration flows" aria-describedby="flow-key"></div>
       <aside class="flow-results">
@@ -66,7 +80,7 @@
       </aside>
     </div>
     <footer id="flow-key" class="map-footer">
-      <p>2023 estimated moves · Select a country node or a flow · Arc width shows relative volume · Arrow points to destination</p>
+      <p><b>2023 estimated moves</b> · <span id="direction-key"><i class="arrive"></i> Arrivals <i class="depart"></i> Departures · </span>Wider arcs show more moves. Select a dot for a country or a line for a route.</p>
       <a href="https://zenodo.org/records/18508919">Gaskin &amp; Abel · Dataset</a>
     </footer>
   </section>
@@ -111,6 +125,7 @@
   </section>
   <section id="data-view" class="flow-data" role="tabpanel" aria-labelledby="show-data" tabindex="0" hidden>
     <div class="flow-data-inner">
+      <button type="button" id="all-data">Clear country filters</button>
       <p id="flow-data-status" role="status"></p>
       <table class="flow-table" aria-label="Estimated bilateral migration flows">
         <thead>
@@ -118,6 +133,7 @@
             <th scope="col"><button type="button" data-flow-sort="origin">Origin <span aria-hidden="true"></span></button></th>
             <th scope="col"><button type="button" data-flow-sort="destination">Destination <span aria-hidden="true"></span></button></th>
             <th scope="col"><button type="button" data-flow-sort="moves">Estimated moves <span aria-hidden="true"></span></button></th>
+            <th scope="col">Map</th>
           </tr>
         </thead>
         <tbody id="flow-data-rows"></tbody>
