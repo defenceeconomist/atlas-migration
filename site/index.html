@@ -1056,6 +1056,15 @@ input[aria-invalid=true] {border:2px solid #af4820}
   .flow-results:has(#flow-detail:not([hidden])) {max-height:50%}
   #flow-list-content {padding:4px 8px}
 }
+@media(max-width:380px) {
+  .quick {grid-template-columns:1fr 1fr;gap:.2rem .5rem}
+  .quick label:first-child {grid-column:1/-1}
+  .quick button {grid-column:2;grid-row:3}
+  #summary {width:auto;grid-row:3}
+  .quick input,.quick select,.quick button {min-height:32px}
+  .mode-bar h1 {width:auto;flex:1}
+  .mode-bar nav {order:1;flex-basis:100%}
+}
 
   </style>
 </head>
